@@ -46,7 +46,7 @@ export default function SummaryStep({
         </div>
       </div>
 
-      <div className="flex gap-4">
+      <div className="flex gap-4 max-sm:flex-col-reverse">
         <Button
           variant="secondary"
           className="w-1/3 shrink-0"

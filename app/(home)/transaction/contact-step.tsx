@@ -124,7 +124,7 @@ export default function ContactStep({ goToStep }: StepProps) {
 
   return (
     <section className="flex flex-col gap-4">
-      <div className="flex items-end gap-4">
+      <div className="flex items-end gap-4 max-sm:flex-col max-sm:items-stretch">
         <div className="flex-1">
           <Input
             value={term}

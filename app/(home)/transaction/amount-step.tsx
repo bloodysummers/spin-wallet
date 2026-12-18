@@ -50,7 +50,7 @@ export default function AmountStep({ goToStep }: StepProps) {
           e.preventDefault()
           form.handleSubmit()
         }}
-        className="flex flex-col gap-6 w-full"
+        className="flex flex-col gap-6 w-full rounded-2xl bg-white p-6 shadow-lg"
       >
         <form.Field name="amount">
           {(field) => (
@@ -71,7 +71,7 @@ export default function AmountStep({ goToStep }: StepProps) {
           )}
         </form.Field>
 
-        <div className="flex gap-4">
+        <div className="flex gap-4 max-sm:flex-col-reverse">
           <Button
             type="button"
             variant="secondary"
