@@ -7,7 +7,14 @@ export const LoginSchema = z.object({
   identifier: z
     .string()
     .min(1, 'Campo requerido')
-    .refine((v) => isEmail(v) || isPhone(v)),
+    .superRefine((v, ctx) => {
+      if (!isEmail(v) && !isPhone(v)) {
+        ctx.addIssue({
+          code: 'custom',
+          message: 'Introduce un correo o teléfono válido.',
+        })
+      }
+    }),
 })
 
 export type LoginCredentials = z.infer<typeof LoginSchema>

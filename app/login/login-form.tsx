@@ -13,7 +13,7 @@ export default function LoginForm() {
   const form = useForm({
     defaultValues: { identifier: '' },
     validators: {
-      onChange: LoginSchema,
+      onBlur: LoginSchema,
     },
     onSubmit: async ({ value }) => {
       const callbackUrl = searchParams.get('callbackUrl')
