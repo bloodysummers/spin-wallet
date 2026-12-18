@@ -8,6 +8,7 @@ import {
   waitFor,
 } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { StrictMode } from 'react'
 
 const mocks = vi.hoisted(() => ({
   action: vi.fn(),
@@ -28,18 +29,22 @@ vi.mock('@/src/hooks/useOperationStatus', () => ({
 
 import ConfirmationStep from '@/app/(home)/transaction/confirmation-step'
 
-function renderStep() {
+function renderStep(
+  operation?: string,
+  { strict = false }: { strict?: boolean } = {},
+) {
   const qc = new QueryClient()
-  return render(
+  const tree = (
     <QueryClientProvider client={qc}>
       <ConfirmationStep
         contactId="contact-1"
         amount={500}
-        operation={undefined}
+        operation={operation}
         goToStep={vi.fn()}
       />
-    </QueryClientProvider>,
+    </QueryClientProvider>
   )
+  return render(strict ? <StrictMode>{tree}</StrictMode> : tree)
 }
 
 beforeEach(() => {
@@ -124,5 +129,32 @@ describe('ConfirmationStep', () => {
     expect(
       screen.queryByRole('button', { name: 'Reintentar' }),
     ).not.toBeInTheDocument()
+  })
+
+  it('StrictMode: el doble efecto no dispara la mutación dos veces', async () => {
+    mocks.action.mockResolvedValue({
+      ok: true,
+      data: { outcome: 'network_error', retryable: true },
+    })
+    renderStep('op-strict', { strict: true })
+    expect(await screen.findByText(/Error de red/)).toBeInTheDocument()
+    await new Promise((r) => setTimeout(r, 50))
+    expect(mocks.action).toHaveBeenCalledTimes(1)
+  })
+
+  it('remount con el mismo operationId: reenvía con el mismo id (lo resuelve la idempotencia del servidor)', async () => {
+    mocks.action.mockResolvedValue({
+      ok: true,
+      data: { outcome: 'network_error', retryable: true },
+    })
+    const first = renderStep('op-remount')
+    await screen.findByText(/Error de red/)
+    first.unmount()
+
+    renderStep('op-remount')
+    expect(await screen.findByText(/Error de red/)).toBeInTheDocument()
+    expect(mocks.action).toHaveBeenCalledTimes(2)
+    expect(mocks.action.mock.calls[0][1]).toBe('op-remount')
+    expect(mocks.action.mock.calls[1][1]).toBe('op-remount')
   })
 })

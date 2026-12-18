@@ -286,8 +286,13 @@ servidor, que es el caso con ambigüedad real:
   operación nueva. Reutilizar el id (bug detectado) hacía que el polling leyera
   el primer movimiento con ese id —de un intento viejo `failed`— y mostraba
   "falló" aunque el segundo intento hubiera debitado.
-- `startedOperations` (Set a nivel de módulo en `confirmation-step.tsx`) evita
-  que `useEffect` dispare dos veces la mutación en StrictMode o tras un remount.
+- Un `useRef` por instancia en `confirmation-step.tsx` (`startedFor`) evita que
+  `useEffect` dispare dos veces la mutación en StrictMode (el doble efecto reusa
+  la misma instancia y el ref persiste). Un `Set` a nivel de módulo cumplía lo
+  mismo pero además bloqueaba el remount con el mismo `operationId` (atrás/adelante
+  del navegador), dejando la pantalla en un callejón sin salida —sin polling, sin
+  botones, "No se pudo completar la operación."— y acumulaba ids sin tope; el
+  remount ahora reenvía la operación y la idempotencia del servidor decide.
 
 ### Otros casos límite considerados
 
@@ -307,8 +312,9 @@ servidor, que es el caso con ambigüedad real:
 - **Monto no numérico / decimales**: sanitizado en input + `transform` a number
   en el schema; `AmountFormSchema` usa `z.input` (string) y el validador server
   recibe string y lo convierte.
-- **Doble submit / remount**: guard `startedOperations` + idempotencia por
-  `operationId` en servidor.
+- **Doble submit / remount**: guard `useRef` por instancia (`startedFor`) contra
+  el doble efecto de StrictMode + idempotencia por `operationId` en servidor,
+  que es la que realmente protege ante un remount.
 - **Tests y `resetDB`**: la primera versión reasignaba `globalThis.__spinDB` a
   un objeto nuevo; los módulos que ya habían importado `db` seguían apuntando al
   viejo. Se corrigió mutando el objeto existente in-place.

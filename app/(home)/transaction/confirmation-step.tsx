@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
 import { v4 as uuidv4 } from 'uuid'
@@ -14,8 +14,6 @@ import { StepProps } from './wizard'
 import { executeTransactionAction } from './actions'
 
 const CLIENT_TIMEOUT_MS = 3000
-
-const startedOperations = new Set<string>()
 
 function ReceiptCard({ receipt }: { receipt: Receipt }) {
   return (
@@ -68,9 +66,11 @@ export default function ConfirmationStep({
 
   const { mutate } = mutation
 
+  const startedFor = useRef<string | null>(null)
+
   useEffect(() => {
-    if (startedOperations.has(operationId)) return
-    startedOperations.add(operationId)
+    if (startedFor.current === operationId) return
+    startedFor.current = operationId
     mutate()
   }, [operationId, mutate])
 
