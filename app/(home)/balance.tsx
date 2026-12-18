@@ -1,28 +1,5 @@
 import { formatMoney } from '@/src/utils/balance'
 
-function ChipIcon() {
-  return (
-    <div
-      className="flex h-8 w-12 items-center justify-center rounded-md bg-amber-400/90"
-      aria-hidden
-    >
-      <svg
-        viewBox="0 0 24 24"
-        className="h-5 w-5 text-amber-700"
-        fill="currentColor"
-      >
-        <path d="M2 9h20v6H2z" />
-        <path
-          d="M6 9v6M18 9v6"
-          stroke="#b45309"
-          strokeWidth="1.5"
-          fill="none"
-        />
-      </svg>
-    </div>
-  )
-}
-
 type BalanceProps = {
   balance: number
   name: string
@@ -47,7 +24,7 @@ export default function Balance({ balance, name, action }: BalanceProps) {
           aria-hidden
         />
 
-        <div className="relative flex items-start justify-between">
+        <div className="relative flex items-start">
           <div className="flex flex-col gap-1">
             <span className="text-xs font-medium uppercase tracking-widest text-purple-200">
               Saldo disponible
@@ -56,7 +33,6 @@ export default function Balance({ balance, name, action }: BalanceProps) {
               {formatMoney(balance)}
             </span>
           </div>
-          <ChipIcon />
         </div>
 
         <p className="relative mt-6 text-sm font-medium tracking-[0.25em] text-purple-100">
