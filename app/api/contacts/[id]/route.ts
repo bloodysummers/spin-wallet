@@ -6,10 +6,17 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> },
 ) {
   const id = (await params).id
-  const contacts = await getContact(id)
+  const contact = await getContact(id)
+  if (!contact)
+    return NextResponse.json(
+      {
+        contact: null,
+      },
+      { status: 404 },
+    )
   return NextResponse.json(
     {
-      contacts,
+      contact,
     },
     { status: 200 },
   )
